@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safe Clicker</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; background: #f0f0f0; }
+        .card { background: white; padding: 30px; border-radius: 20px; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        #counter { font-size: 50px; color: #007bff; }
+        button { padding: 15px 30px; font-size: 18px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 10px; }
+        .error-msg { color: red; font-size: 12px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div id="counter">0</div>
+        <button id="clickBtn">КЛИК</button>
+        <p id="storageError" class="error-msg">Ошибка: Сохранение недоступно в этом браузере</p>
+    </div>
+
+    <script>
+        let count = 0;
+        let storageAvailable = false;
+
+        // Проверяем доступ к localStorage
+        try {
+            const test = '__test__';
+            localStorage.setItem(test, test);
+            localStorage.removeItem(test);
+            storageAvailable = true;
+            count = parseInt(localStorage.getItem('my_clicks')) || 0;
+        } catch (e) {
+            console.warn("LocalStorage is blocked");
+            document.getElementById('storageError').style.display = 'block';
+        }
+
+        const counterEl = document.getElementById('counter');
+        const btn = document.getElementById('clickBtn');
+
+        counterEl.textContent = count;
+
+        btn.onclick = function() {
+            count++;
+            counterEl.textContent = count;
+            
+            if (storageAvailable) {
+                try {
+                    localStorage.setItem('my_clicks', count);
+                } catch (e) {
+                    console.error("Failed to save");
+                }
+            }
+        };
+    </script>
+</body>
+</html>
